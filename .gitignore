@@ -13,8 +13,6 @@ HELP.md
 .factorypath
 .sts4-cache/
 *.pem
-
-
 #HELP.md
 #target/
 #.mvn/wrapper/maven-wrapper.jar
