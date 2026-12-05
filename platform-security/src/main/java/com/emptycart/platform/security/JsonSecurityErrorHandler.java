@@ -1,17 +1,16 @@
-package com.emptycart.gateway.security;
+package com.emptycart.platform.security;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.MDC;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
-import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.time.Instant;
 
-@Component
 public class JsonSecurityErrorHandler implements AuthenticationEntryPoint, AccessDeniedHandler {
 
     @Override
@@ -26,10 +25,12 @@ public class JsonSecurityErrorHandler implements AuthenticationEntryPoint, Acces
 
     private void write(HttpServletRequest req, HttpServletResponse res, int status, String error, String message) throws IOException {
         String path = req.getRequestURI().replace("\\", "\\\\").replace("\"", "\\\"");
+        String requestId = MDC.get("correlationId");
         res.setStatus(status);
         res.setContentType("application/json");
         res.getWriter().write(String.format(
-                "{\"timestamp\":\"%s\",\"status\":%d,\"error\":\"%s\",\"message\":\"%s\",\"path\":\"%s\",\"errors\":null}",
-                Instant.now(), status, error, message, path));
+                "{\"timestamp\":\"%s\",\"status\":%d,\"error\":\"%s\",\"message\":\"%s\",\"path\":\"%s\",\"errors\":null,\"requestId\":%s}",
+                Instant.now(), status, error, message, path,
+                requestId == null ? "null" : "\"" + requestId + "\""));
     }
 }

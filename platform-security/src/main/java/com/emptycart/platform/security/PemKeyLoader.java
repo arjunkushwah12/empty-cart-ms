@@ -1,4 +1,4 @@
-package com.emptycart.user_service.security;
+package com.emptycart.platform.security;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,14 +13,12 @@ public final class PemKeyLoader {
 
     private PemKeyLoader() {}
 
-    static PrivateKey loadPrivate(String path) throws Exception {
-        byte[] der = decode(path, "PRIVATE KEY");
-        return KeyFactory.getInstance("RSA").generatePrivate(new PKCS8EncodedKeySpec(der));
+    public static PublicKey loadPublic(String path) throws Exception {
+        return KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(decode(path, "PUBLIC KEY")));
     }
 
-    public static PublicKey loadPublic(String path) throws Exception {
-        byte[] der = decode(path, "PUBLIC KEY");
-        return KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(der));
+    public static PrivateKey loadPrivate(String path) throws Exception {
+        return KeyFactory.getInstance("RSA").generatePrivate(new PKCS8EncodedKeySpec(decode(path, "PRIVATE KEY")));
     }
 
     private static byte[] decode(String path, String label) throws Exception {
