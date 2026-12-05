@@ -15,6 +15,9 @@ public class RouteTable {
         routes.put("/api/v1/auth", "user-service");
         routes.put("/api/v1/users", "user-service");
         routes.put("/api/v1/vendors", "user-service");
+        routes.put("/api/v1/categories", "product-service");
+        routes.put("/api/v1/products", "product-service");
+        routes.put("/api/v1/vendor-products", "product-service");
     }
 
     public Optional<String> serviceFor(String path) {

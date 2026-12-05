@@ -10,4 +10,5 @@ import java.util.Optional;
 public interface VendorRepository extends JpaRepository<Vendor, Long> {
     Optional<Vendor> findByUserId(Long userId);
     Page<Vendor> findByActive(boolean active, Pageable pageable);
+    Optional<Vendor> findById(Long userId);
 }
