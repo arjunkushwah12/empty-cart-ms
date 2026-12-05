@@ -12,9 +12,13 @@
 
 	<name>api-gateway</name>
 
-
-
 	<dependencies>
+		<dependency>
+			<groupId>com.emptycart</groupId>
+			<artifactId>platform-security</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+
 		<dependency>
 			<groupId>com.emptycart</groupId>
 			<artifactId>platform-commons</artifactId>

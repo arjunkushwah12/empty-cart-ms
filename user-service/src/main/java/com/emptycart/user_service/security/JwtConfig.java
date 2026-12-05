@@ -1,6 +1,7 @@
 package com.emptycart.user_service.security;
 
 
+import com.emptycart.platform.security.PemKeyLoader;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
@@ -23,14 +24,5 @@ public class JwtConfig {
         RSAPublicKey pub = (RSAPublicKey) PemKeyLoader.loadPublic(publicPath);
         RSAKey jwk = new RSAKey.Builder(pub).privateKey(priv).keyID(keyId).build();
         return new NimbusJwtEncoder(new ImmutableJWKSet<>(new JWKSet(jwk)));
-    }
-
-    @Bean
-    public JwtDecoder jwtDecoder(@Value("${jwt.public-key-path}") String publicPath,
-                                 @Value("${jwt.issuer}") String issuer) throws Exception {
-        RSAPublicKey pub = (RSAPublicKey) PemKeyLoader.loadPublic(publicPath);
-        NimbusJwtDecoder decoder = NimbusJwtDecoder.withPublicKey(pub).build();
-        decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(issuer));
-        return decoder;
     }
 }

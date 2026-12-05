@@ -18,10 +18,11 @@
 
 	<modules>
 		<module>platform-commons</module>
+		<module>platform-security</module>
 		<module>service-registry</module>
 		<module>user-service</module>
-		<module>api-gateway</module>
 		<module>product-service</module>
+		<module>api-gateway</module>
 	</modules>
 
 	<properties>
