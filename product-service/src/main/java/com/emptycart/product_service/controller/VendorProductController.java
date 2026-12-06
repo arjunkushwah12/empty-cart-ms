@@ -2,6 +2,7 @@ package com.emptycart.product_service.controller;
 
 import com.emptycart.platform.commons.model.ApiResponse;
 import com.emptycart.platform.commons.model.PageResponse;
+import com.emptycart.product_service.dto.ListingLookupResponse;
 import com.emptycart.product_service.dto.ListingRequest;
 import com.emptycart.product_service.dto.ListingResponse;
 import com.emptycart.product_service.dto.ListingUpdateRequest;
@@ -13,6 +14,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/vendor-products")
@@ -43,5 +45,10 @@ public class VendorProductController {
             @AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
             @Valid @RequestBody ListingUpdateRequest req){
         return ApiResponse.ok(service.update(id,Long.valueOf(jwt.getSubject()),req));
+    }
+
+    @GetMapping("/lookup")
+    public ApiResponse<List<ListingLookupResponse>> lookup(@RequestParam List<Long> ids) {
+        return ApiResponse.ok(service.lookup(ids));
     }
 }
