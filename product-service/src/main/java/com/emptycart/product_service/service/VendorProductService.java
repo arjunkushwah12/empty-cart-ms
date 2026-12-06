@@ -1,11 +1,13 @@
 package com.emptycart.product_service.service;
 
+import com.emptycart.platform.commons.exception.BadRequestException;
 import com.emptycart.platform.commons.exception.ConflictException;
 import com.emptycart.platform.commons.exception.NotFoundException;
 import com.emptycart.platform.commons.model.PageResponse;
 import com.emptycart.product_service.domain.Product;
 import com.emptycart.product_service.domain.ProductStatus;
 import com.emptycart.product_service.domain.VendorProduct;
+import com.emptycart.product_service.dto.ListingLookupResponse;
 import com.emptycart.product_service.dto.ListingRequest;
 import com.emptycart.product_service.dto.ListingResponse;
 import com.emptycart.product_service.dto.ListingUpdateRequest;
@@ -15,6 +17,8 @@ import com.emptycart.product_service.util.Paging;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class VendorProductService {
@@ -61,5 +65,13 @@ public class VendorProductService {
     public PageResponse<ListingResponse> mine(Long vendorUserId, int page, int size) {
         Page<VendorProduct> result = listings.findByVendorUserId(vendorUserId, Paging.of(page, size));
         return Paging.response(result,result.getContent().stream().map(ListingResponse::of).toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<ListingLookupResponse> lookup(List<Long> ids) {
+        if (ids.size() > 50) {
+            throw new BadRequestException("At most 50 ids per lookup");
+        }
+        return listings.findAllById(ids).stream().map(ListingLookupResponse::of).toList();
     }
 }
