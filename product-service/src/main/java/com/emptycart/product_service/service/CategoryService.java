@@ -8,6 +8,7 @@ import com.emptycart.product_service.dto.CategoryRequest;
 import com.emptycart.product_service.dto.CategoryResponse;
 import com.emptycart.product_service.repository.CategoryRepository;
 import com.emptycart.product_service.repository.ProductRepository;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -72,6 +73,8 @@ public class CategoryService {
         return CategoryResponse.of(c, List .of());
     }
 
+    @Transactional
+    @CacheEvict(value = "categoryTree", allEntries = true)
     public CategoryResponse update(Long id,CategoryRequest req) {
         Category category = find(id);
         Long currentParent =  category.getParent() == null ? null : category.getParent().getId();
@@ -86,7 +89,7 @@ public class CategoryService {
     public void delete(Long id) {
         Category category = find(id);
         if(categories.existsByParentId(id)){
-            throw  new ConflictException(" Category has sub-categores");
+            throw  new ConflictException(" Category has sub-categories");
         }
         if(products.existsByCategoryId(id)){
             throw  new ConflictException(" Category has Products");
