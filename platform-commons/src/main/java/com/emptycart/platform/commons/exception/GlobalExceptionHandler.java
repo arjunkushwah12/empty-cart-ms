@@ -72,4 +72,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         logger.error("Unexpected error", e);
         return build(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error", r, null);
     }
+
+    @ExceptionHandler(ServiceUnavailableException.class)
+    public ResponseEntity<Object> serviceUnavailable(ServiceUnavailableException e, WebRequest r) {
+        logger.warn("Dependency unavailable: {}", e.getMessage());
+        return build(HttpStatus.SERVICE_UNAVAILABLE, "Service temporarily unavailable", r, null);
+    }
 }
