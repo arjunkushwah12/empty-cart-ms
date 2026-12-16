@@ -1,7 +1,6 @@
 package com.emptycart.product_service.controller;
 
 import com.emptycart.product_service.dto.StockDtos;
-import com.emptycart.product_service.repository.StockReservationRepository;
 import com.emptycart.product_service.service.StockService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
