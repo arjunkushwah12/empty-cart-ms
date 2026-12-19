@@ -28,11 +28,12 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/auth/**","/error").permitAll()
-                        .requestMatchers("/api/v1/users/me").authenticated()
+                        .requestMatchers("/api/v1/users/me", "/api/v1/users/me/**").authenticated()
                         .requestMatchers("/api/v1/users","/api/v1/users/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/vendors/*/status").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/vendors").hasRole("ADMIN")
                         .anyRequest().authenticated());
         return http.build();
     }
+        //                        .requestMatchers("/api/v1/users/me").authenticated()
 }
