@@ -19,4 +19,19 @@ public final class RemoteDtos {
     }
     public record PaymentView(Long orderId, String status, BigDecimal amount, String txnRef, String failureReasons){
     }
+
+    public record UserAddressView(
+            Long id,
+            String fullName,
+            String phone,
+            String line1,
+            String line2,
+            String landmark,
+            String city,
+            String state,
+            String postalCode,
+            String country,
+            String label,
+            boolean isDefault
+    ) {}
 }

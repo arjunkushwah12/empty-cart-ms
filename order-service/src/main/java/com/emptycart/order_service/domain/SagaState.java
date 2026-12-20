@@ -22,7 +22,7 @@ public class SagaState {
     @Column(nullable = false,length=30)
     private  SagaStatus status = SagaStatus.RUNNING;
 
-    @Column(length=30)
+    @Column(length=300)
     private String lastError;
 
     private Instant updatedAt;

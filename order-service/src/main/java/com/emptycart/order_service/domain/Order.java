@@ -40,6 +40,14 @@ public class Order {
     @Column(nullable = false)
     private Instant updatedAt;
 
+    @Embedded
+    private ShippingAddress shippingAddress;
+
+    @PreUpdate
+    void onUpdate(){
+        updatedAt = Instant.now();
+    }
+
     protected  Order() {}  // for jpa
 
     public Order(Long userId, String idempotencyKey) {
@@ -68,5 +76,12 @@ public class Order {
     public void setFailureReason(String failureReason) { this.failureReason = failureReason; }
     public List<OrderItem> getItems() { return items; }
     public Instant getCreatedAt() { return createdAt; }
+
+    public ShippingAddress getShippingAddress() {
+        return shippingAddress;
+    }
+    public void setShippingAddress(ShippingAddress shippingAddress) {
+        this.shippingAddress = shippingAddress;
+    }
 
 }

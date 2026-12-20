@@ -1,10 +1,11 @@
 package com.emptycart.order_service.controller;
 
 import com.emptycart.order_service.dto.OrderDtos.*;
-import com.emptycart.order_service.servcie.OrderService;
+import com.emptycart.order_service.service.OrderService;
 import com.emptycart.platform.commons.exception.BadRequestException;
 import com.emptycart.platform.commons.model.ApiResponse;
 import com.emptycart.platform.commons.model.PageResponse;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -28,14 +29,15 @@ public class OrderController {
     @PostMapping
     public ResponseEntity<ApiResponse<OrderResponse>> place(
             @AuthenticationPrincipal Jwt jwt,
-            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
+            @Valid @RequestBody PlaceOrderRequest req) {
         log.debug("Received request to place order: {} ",jwt.getSubject().toString());
         if (idempotencyKey != null && !idempotencyKey.matches("^[A-Za-z0-9._-]{8,64}$")) {
             log.error("Invalid idempotency key {}",idempotencyKey);
             throw new BadRequestException("Idempotency-Key must be 8-64 letters, digits, dot, underscore or hyphen");
         }
         log.debug("Received request to place order: {} ",jwt.getSubject().toString());
-        OrderResponse created = service.placeOrder(Long.valueOf(jwt.getSubject()), jwt.getTokenValue(), idempotencyKey);
+        OrderResponse created = service.placeOrder(Long.valueOf(jwt.getSubject()), jwt.getTokenValue(), idempotencyKey, req);
         log.debug("Placed order: {} ",created);
         return ResponseEntity.created(URI.create("/api/v1/orders/" + created.id())).body(ApiResponse.ok(created));
     }

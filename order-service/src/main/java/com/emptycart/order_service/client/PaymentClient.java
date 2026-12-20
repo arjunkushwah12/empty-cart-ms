@@ -40,7 +40,7 @@ public class PaymentClient {
 
     //a 404 means no payment was ever made, so there is nothing to refund.
     public void refund(Long orderId, String token){
-        remote.run("Payment service", () -> client.post().uri(BASE+"/"+ orderId+"refund")
+        remote.run("Payment service", () -> client.post().uri(BASE+"/"+ orderId+"/refund")
                 .header(HttpHeaders.AUTHORIZATION,"Bearer "+token)
                 .retrieve()
                 .onStatus(status -> status.value() == 404, (request, response) -> { })

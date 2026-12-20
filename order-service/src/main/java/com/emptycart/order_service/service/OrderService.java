@@ -1,13 +1,12 @@
-package com.emptycart.order_service.servcie;
+package com.emptycart.order_service.service;
 
-import com.emptycart.order_service.client.CartClient;
-import com.emptycart.order_service.client.PaymentClient;
+import com.emptycart.order_service.client.*;
+import com.emptycart.order_service.dto.OrderDtos;
 import com.emptycart.order_service.client.RemoteDtos.CartLine;
 import com.emptycart.order_service.client.RemoteDtos.CartView;
 import com.emptycart.order_service.client.RemoteDtos.PaymentView;
-import com.emptycart.order_service.client.StockClient;
 import com.emptycart.order_service.domain.*;
-import com.emptycart.order_service.dto.OrderDtos.OrderResponse;
+import com.emptycart.order_service.dto.OrderDtos.*;
 import com.emptycart.order_service.exception.SagaStepException;
 import com.emptycart.order_service.repository.OrderRepository;
 import com.emptycart.order_service.repository.SagaStateRepository;
@@ -37,17 +36,22 @@ public class OrderService {
     private final CartClient carts;
     private final StockClient stock;
     private final PaymentClient payments;
+    private final UserAddressClient userAddresses;
 
-    public OrderService(OrderRepository orders,SagaStateRepository sagas,CartClient carts,StockClient stock,PaymentClient payments) {
+    public OrderService(OrderRepository orders,SagaStateRepository sagas,CartClient carts,StockClient stock,PaymentClient payments, UserAddressClient userAddresses) {
         this.orders = orders;
         this.sagas = sagas;
         this.carts = carts;
         this.stock = stock;
         this.payments = payments;
+        this.userAddresses = userAddresses;
     }
 
-    public OrderResponse placeOrder(Long userId, String token, String idempotencyKey){
+    public OrderResponse placeOrder(Long userId, String token, String idempotencyKey, OrderDtos.PlaceOrderRequest req) {
         log.debug("Received request to place order: {} ",userId);
+        if((req.addressId()==null) == (req.shippingAddress()==null)){
+            throw new BadRequestException("Provide either addressId or shippingAddress, not both");
+        }
         if(idempotencyKey != null) {
             Optional<Order> existing = orders.findByUserIdAndIdempotencyKey(userId, idempotencyKey);
             if(existing.isPresent()) {
@@ -65,8 +69,11 @@ public class OrderService {
             throw  new ConflictException("Cart has unavailable items");
         }
 
+        ShippingAddress shippingAddress = resolveShippingAddress(req, token);
+
         log.debug("Placing order: {} ",userId);
         Order order = new Order(userId, idempotencyKey);
+        order.setShippingAddress(shippingAddress);
         for(CartLine line : cart.items()){
             order.addItem(new OrderItem(line.listingId(),line.productId(),line.productName(), line.shopName(), line.unitPrice(), line.quantity()));
         }
@@ -148,7 +155,7 @@ public class OrderService {
         if (cause instanceof ServiceUnavailableException) {
             throw cause;
         }
-        throw new ConflictException("Order fialed: " + reason);
+        throw new ConflictException("Order failed: " + reason);
     }
 
     private void clearCartQuietly(String token) {
@@ -164,5 +171,52 @@ public class OrderService {
             return "Unknown error";
         }
         return message.length()>290 ? message.substring(0, 290) : message;
+    }
+
+    private ShippingAddress resolveShippingAddress(OrderDtos.PlaceOrderRequest req, String token){
+        String note= trimOrNull(req.deliveryNote());
+        if(req.addressId()!=null){
+            RemoteDtos.UserAddressView addr = userAddresses.get(req.addressId(),token);
+            return new ShippingAddress(
+                    addr.id(),
+                    addr.fullName(),
+                    addr.phone(),
+                    addr.line1(),
+                    addr.line2(),
+                    addr.landmark(),
+                    addr.city(),
+                    addr.state(),
+                    addr.postalCode(),
+                    addr.country(),
+                    addr.label(),
+                    note
+            );
+        }
+        ShippingAddressInput in = req.shippingAddress();
+        String country = trimOrNull(in.country());
+        String label = trimOrNull(in.label());
+        return new ShippingAddress(
+                null,
+                in.fullName().trim(),
+                in.phone().trim(),
+                in.line1().trim(),
+                trimOrNull(in.line2()),
+                trimOrNull(in.landmark()),
+                in.city().trim(),
+                in.state().trim(),
+                in.postalCode().trim(),
+                country != null ? country : "India",
+                label != null ? label : "HOME",
+                note
+        );
+    }
+
+    private static String trimOrNull(String value){
+        if(value==null)
+        {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 }
