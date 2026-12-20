@@ -17,41 +17,40 @@ import java.util.List;
 
 @Service
 public class StockService {
-    private final VendorProductRepository lisitings;
-    private  final StockReservationRepository reservations;
 
-    public StockService(VendorProductRepository lisitings, StockReservationRepository reservations) {
-        this.lisitings = lisitings;
+    private final VendorProductRepository listings;
+    private final StockReservationRepository reservations;
+
+    public StockService(VendorProductRepository listings, StockReservationRepository reservations) {
+        this.listings = listings;
         this.reservations = reservations;
     }
 
     @Transactional
-    public void  reserve(StockDtos.ReserveRequest req){
-        if(reservations.existsByOrderId(req.orderId())) {
-            return; //retry of the same order: already reserved
+    public void reserve(StockDtos.ReserveRequest req) {
+        if (reservations.existsByOrderId(req.orderId())) {
+            return;   // retry of the same order: already reserved
         }
-        req.items()
-                .stream()
-                .sorted(Comparator.comparing(StockDtos.Line::listingId))
+        req.items().stream()
+                .sorted(Comparator.comparing(StockDtos.Line::listingId))   // same order for everyone
                 .forEach(line -> {
                     VendorProduct v = findListing(line.listingId());
-                    if(!v.isActive() || v.getProduct().getStatus() != ProductStatus.ACTIVE){
-                        throw new ConflictException("item not available: "+line.listingId());
+                    if (!v.isActive() || v.getProduct().getStatus() != ProductStatus.ACTIVE) {
+                        throw new ConflictException("Item not available: " + line.listingId());
                     }
-                    v.reserve(line.quantity()); //throws conflict when stock is too low
-                        reservations.save(new StockReservation(req.orderId(),v.getId(),line.quantity()));
+                    v.reserve(line.quantity());   // throws Conflict when stock is too low
+                    reservations.save(new StockReservation(req.orderId(), v.getId(), line.quantity()));
                 });
     }
 
     @Transactional
-    public void confirm(Long orderId){
+    public void confirm(Long orderId) {
         List<StockReservation> found = reservations.findByOrderId(orderId);
-        if(found.isEmpty()){
-            throw new NotFoundException("No reservation found for order: "+orderId);
+        if (found.isEmpty()) {
+            throw new NotFoundException("No reservation for order " + orderId);
         }
-
-        for(StockReservation r : found){
-            if(r.getStatus() == ReservationStatus.RESERVED){
+        for (StockReservation r : found) {
+            if (r.getStatus() == ReservationStatus.RESERVED) {
                 findListing(r.getVendorProductId()).confirm(r.getQuantity());
                 r.setStatus(ReservationStatus.CONFIRMED);
             }
@@ -59,16 +58,16 @@ public class StockService {
     }
 
     @Transactional
-    public void release(Long orderId){
-        for(StockReservation r : reservations.findByOrderId(orderId)){
-            if(r.getStatus() == ReservationStatus.RESERVED){
+    public void release(Long orderId) {
+        for (StockReservation r : reservations.findByOrderId(orderId)) {
+            if (r.getStatus() == ReservationStatus.RESERVED) {
                 findListing(r.getVendorProductId()).release(r.getQuantity());
                 r.setStatus(ReservationStatus.RELEASED);
             }
         }
     }
 
-    private VendorProduct findListing(Long id){
-        return lisitings.findById(id).orElseThrow(() -> new NotFoundException("item not found for id: "+id));
+    private VendorProduct findListing(Long id) {
+        return listings.findById(id).orElseThrow(() -> new NotFoundException("Listing not found: " + id));
     }
 }
