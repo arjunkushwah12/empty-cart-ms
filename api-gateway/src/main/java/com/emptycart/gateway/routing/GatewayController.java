@@ -25,7 +25,8 @@ import java.util.List;
 public class GatewayController {
 
     private static final List<String> FORWARDED_REQUEST_HEADERS = List.of(
-            HttpHeaders.CONTENT_TYPE, HttpHeaders.ACCEPT, HttpHeaders.ACCEPT_LANGUAGE, HttpHeaders.AUTHORIZATION);
+            HttpHeaders.CONTENT_TYPE, HttpHeaders.ACCEPT, HttpHeaders.ACCEPT_LANGUAGE,
+            HttpHeaders.AUTHORIZATION, "Idempotency-Key");
 
     private final RestClient client;
     private final RouteTable routes;
