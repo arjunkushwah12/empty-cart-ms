@@ -1,0 +1,111 @@
+x-common-env: &common-env
+  REGISTRY_URL: http://service-registry:8761
+  DB_PASSWORD: ${DB_PASSWORD}
+  JWT_PUBLIC_KEY_PATH: /keys/public.pem
+  JAVA_TOOL_OPTIONS: "-Xmx256m -XX:+UseSerialGC"
+
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      retries: 10
+      start_period: 30s
+
+  service-registry:
+    build: { context: ., args: { MODULE: service-registry } }
+    restart: unless-stopped
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx192m -XX:+UseSerialGC"
+
+  user-service:
+    build: { context: ., args: { MODULE: user-service } }
+    restart: unless-stopped
+    depends_on:
+      mysql: { condition: service_healthy }
+      service-registry: { condition: service_started }
+    environment:
+      <<: *common-env
+      REGISTRY_INSTANCE_HOST: user-service
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/emptycart_user?allowPublicKeyRetrieval=true&useSSL=false"
+      JWT_PRIVATE_KEY_PATH: /keys/private.pem
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      - ./keys/public.pem:/keys/public.pem:ro
+      - ./keys/private.pem:/keys/private.pem:ro
+
+  product-service:
+    build: { context: ., args: { MODULE: product-service } }
+    restart: unless-stopped
+    depends_on:
+      mysql: { condition: service_healthy }
+      service-registry: { condition: service_started }
+    environment:
+      <<: *common-env
+      REGISTRY_INSTANCE_HOST: product-service
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/emptycart_product?allowPublicKeyRetrieval=true&useSSL=false"
+    volumes:
+      - ./keys/public.pem:/keys/public.pem:ro
+
+  cart-service:
+    build: { context: ., args: { MODULE: cart-service } }
+    restart: unless-stopped
+    depends_on:
+      mysql: { condition: service_healthy }
+      service-registry: { condition: service_started }
+    environment:
+      <<: *common-env
+      REGISTRY_INSTANCE_HOST: cart-service
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/emptycart_cart?allowPublicKeyRetrieval=true&useSSL=false"
+    volumes:
+      - ./keys/public.pem:/keys/public.pem:ro
+
+  payment-service:
+    build: { context: ., args: { MODULE: payment-service } }
+    restart: unless-stopped
+    depends_on:
+      mysql: { condition: service_healthy }
+      service-registry: { condition: service_started }
+    environment:
+      <<: *common-env
+      REGISTRY_INSTANCE_HOST: payment-service
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/emptycart_payment?allowPublicKeyRetrieval=true&useSSL=false"
+    volumes:
+      - ./keys/public.pem:/keys/public.pem:ro
+
+  order-service:
+    build: { context: ., args: { MODULE: order-service } }
+    restart: unless-stopped
+    depends_on:
+      mysql: { condition: service_healthy }
+      service-registry: { condition: service_started }
+    environment:
+      <<: *common-env
+      REGISTRY_INSTANCE_HOST: order-service
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/emptycart_order?allowPublicKeyRetrieval=true&useSSL=false"
+    volumes:
+      - ./keys/public.pem:/keys/public.pem:ro
+
+  api-gateway:
+    build: { context: ., args: { MODULE: api-gateway } }
+    restart: unless-stopped
+    depends_on:
+      service-registry: { condition: service_started }
+    environment:
+      <<: *common-env
+      REGISTRY_INSTANCE_HOST: api-gateway
+    volumes:
+      - ./keys/public.pem:/keys/public.pem:ro
+    ports:
+      - "8080:8080"
+
+volumes:
+  mysql-data:

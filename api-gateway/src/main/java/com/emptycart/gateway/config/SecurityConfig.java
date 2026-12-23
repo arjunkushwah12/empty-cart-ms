@@ -20,7 +20,9 @@ public class SecurityConfig {
         SecurityDefaults.apply(http, converter, errors);
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/api/v1/categories" , "/api/v1/products").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/products/mine", "/api/v1/products/pending").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/categories", "/api/v1/categories/*",
+                                "/api/v1/products", "/api/v1/products/*").permitAll()
                         .requestMatchers("/api/v1/auth/**", "/error").permitAll()
                         .anyRequest().authenticated());
         return http.build();

@@ -45,7 +45,7 @@ public class RefreshTokenService {
     }
     //norollbackerror: the family revocation must still be saved when we throw
 
-    @Transactional()
+    @Transactional(noRollbackFor = UnauthorizedException.class)
     public RefreshToken consume(String raw){
         RefreshToken token = repo.findByTokenHash(hash(raw))
                 .orElseThrow(()-> new UnauthorizedException("Invalid refresh token"));
