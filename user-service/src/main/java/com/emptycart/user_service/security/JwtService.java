@@ -36,7 +36,7 @@ public class JwtService {
                 .issuer(issuer)
                 .subject(String.valueOf(userId))
                 .issuedAt(now)
-                .expiresAt(now.plus(accessMinutes, ChronoUnit.HOURS))
+                .expiresAt(now.plus(accessMinutes, ChronoUnit.MINUTES))
                 .claim("roles", List.of(role.name()))
                 .build();
         JwsHeader header = JwsHeader.with(SignatureAlgorithm.RS256).keyId(keyId).build();
@@ -44,6 +44,6 @@ public class JwtService {
     }
 
     public long accessTokenSeconds() {
-        return accessMinutes * 60 * 60;
+        return accessMinutes * 60;
     }
 }
