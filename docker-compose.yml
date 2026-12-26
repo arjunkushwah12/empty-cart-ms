@@ -2,7 +2,7 @@ x-common-env: &common-env
   REGISTRY_URL: http://service-registry:8761
   DB_PASSWORD: ${DB_PASSWORD}
   JWT_PUBLIC_KEY_PATH: /keys/public.pem
-  JAVA_TOOL_OPTIONS: "-Xmx256m -XX:+UseSerialGC"\
+  JAVA_TOOL_OPTIONS: "-Xmx256m -XX:+UseSerialGC"
   SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 5
 
 services:
@@ -118,7 +118,7 @@ services:
       - api-gateway
     ports:
       - "80:80"
-      - "443:433"
+      - "443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
