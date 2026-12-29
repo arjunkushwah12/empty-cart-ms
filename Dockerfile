@@ -6,7 +6,7 @@ ARG MODULE
 RUN mvn -q -pl ${MODULE} -am package -DskipTests
 
 FROM eclipse-temurin:21-jre
-ARG MODULE
+ARG MODULE=service-registry
 WORKDIR /app
 RUN useradd -r -u 1001 app
 COPY --from=build /build/${MODULE}/target/*.jar app.jar
