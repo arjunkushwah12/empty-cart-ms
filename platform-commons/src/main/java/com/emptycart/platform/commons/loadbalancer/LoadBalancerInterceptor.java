@@ -32,8 +32,13 @@ public class LoadBalancerInterceptor implements ClientHttpRequestInterceptor {
         IOException last = null;
         for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
             InstanceInfo instance = lb.choose(host);
+            String scheme = (instance.port() == 443) ? "https" : original.getScheme();
             URI target = UriComponentsBuilder.fromUri(original)
-                    .host(instance.host()).port(instance.port()).build(true).toUri();
+                    .scheme(scheme)
+                    .host(instance.host())
+                    .port(instance.port())
+                    .build(true)
+                    .toUri();
             HttpRequest routed = new HttpRequestWrapper(request) {
                 @Override
                 public URI getURI() { return target; }
