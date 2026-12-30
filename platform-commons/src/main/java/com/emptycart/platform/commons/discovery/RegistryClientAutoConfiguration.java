@@ -14,10 +14,10 @@ public class RegistryClientAutoConfiguration {
 
     @Bean
     public RegistryClient registryClient(
-    @Value("${registry.url}") String url,
-    @Value("${spring.application.name}") String name,
-    @Value("${registry.instance-host:localhost}") String host,
-    @Value("${registry.instance-port:${server.port:8080}") int port){
-        return new RegistryClient(RestClient.create(),url,name,host,port);
+            @Value("${registry.url}") String url,
+            @Value("${spring.application.name}") String name,
+            @Value("${registry.instance-host:localhost}") String host,
+            @Value("${registry.instance-port:${server.port:8080}}") int port) {
+        return new RegistryClient(RestClient.create(), url, name, host, port);
     }
 }
